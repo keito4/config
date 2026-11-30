@@ -6,15 +6,15 @@
       "overridden": false
     },
     "@commitlint/cli": {
-      "version": "21.2.4",
+      "version": "21.3.0",
       "overridden": false
     },
     "@commitlint/config-conventional": {
-      "version": "21.2.4",
+      "version": "21.3.0",
       "overridden": false
     },
     "@google/gemini-cli": {
-      "version": "0.70.0",
+      "version": "0.71.1",
       "overridden": false
     },
     "@leonardsellem/n8n-mcp-server": {
@@ -22,11 +22,11 @@
       "overridden": false
     },
     "@openai/codex": {
-      "version": "0.171.0",
+      "version": "0.172.0",
       "overridden": false
     },
     "agent-browser": {
-      "version": "0.43.0",
+      "version": "0.45.0",
       "overridden": false
     },
     "bash-language-server": {
@@ -38,15 +38,15 @@
       "overridden": false
     },
     "happy": {
-      "version": "1.2.6",
+      "version": "1.2.7",
       "overridden": false
     },
     "mcp-remote": {
-      "version": "0.16.7",
+      "version": "0.17.2",
       "overridden": false
     },
     "n8n": {
-      "version": "2.48.7",
+      "version": "2.49.8",
       "overridden": false
     },
     "pm2": {
@@ -62,7 +62,7 @@
       "overridden": false
     },
     "vercel": {
-      "version": "66.6.0",
+      "version": "68.0.0",
       "overridden": false
     },
     "vscode-langservers-extracted": {
