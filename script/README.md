@@ -27,8 +27,11 @@ This directory contains utility scripts for managing configuration, credentials,
 ### macos/setup-bettertouchtool.js
 
 Adds the managed BetterTouchTool gesture entry points for the macOS desktop
-setup. The script is append-only: it adds missing `CODEX-BTT-*` triggers and
-preserves existing BetterTouchTool triggers.
+setup. It adds missing `CODEX-BTT-*` triggers and preserves existing
+BetterTouchTool triggers. For a managed shell trigger that already exists, it
+only updates the terminal command when it differs from this script, so rerun it
+after pulling a command change. The output reports `addedTriggers` and
+`updatedTriggers`.
 
 **Usage**:
 
@@ -38,14 +41,14 @@ osascript -l JavaScript ./script/macos/setup-bettertouchtool.js
 
 **Managed gestures**:
 
-| Gesture                           | Action                             |
-| --------------------------------- | ---------------------------------- |
-| 3 finger swipe left/right         | AeroSpace workspace next/previous  |
-| 3 finger swipe down               | `Cmd+W`                            |
-| 3 finger tap                      | AeroSpace workspace back-and-forth |
-| 3 finger click                    | Middle click                       |
-| 4 finger swipe left/right/up/down | AeroSpace focus movement           |
-| 4 finger tap                      | Open Raycast                       |
+| Gesture                           | Action                                   |
+| --------------------------------- | ---------------------------------------- |
+| 3 finger swipe left/right         | AeroSpace workspace next/previous        |
+| 3 finger swipe down               | `Cmd+W`                                  |
+| 3 finger tap                      | AeroSpace workspace back-and-forth       |
+| 3 finger click                    | Middle click                             |
+| 4 finger swipe left/right/up/down | AeroSpace focus movement across monitors |
+| 4 finger tap                      | Open Raycast                             |
 
 **Native swipes**: macOS's own 3 and 4 finger swipes (space switching, Mission
 Control, App Exposé) would take these gestures before BetterTouchTool sees
@@ -54,6 +57,11 @@ them. They are disabled by config, not by this script:
 `nix/home/trackpad-gestures.nix` (the `-currentHost` keys). After
 `darwin-rebuild switch`, log out and back in for the trackpad change to apply.
 See [ADR 0017](../docs/adr/0017-manage-bettertouchtool-gestures.md).
+
+**AeroSpace flags**: `workspace next|prev` uses `--no-stdin` because
+BetterTouchTool runs commands without a TTY (AeroSpace v0.20.0+ rejects
+implicit stdin). `focus` uses `--boundaries all-monitors-outer-frame` so that
+focus moves to the neighbouring monitor when the workspace has one window.
 
 ### codex-config-merge.py
 

@@ -54,6 +54,16 @@ describe('script/macos/setup-bettertouchtool.js', () => {
       expect(content).toContain('existingUuids.add(trigger.BTTUUID)');
     });
 
+    test('既存の管理トリガーはターミナルコマンドだけをリポジトリの値にそろえる', () => {
+      // 追加のみだと、コマンドを直しても既存インストールに反映されない
+      expect(content).toContain('existingCommands.get(trigger.BTTUUID) !== trigger.BTTTerminalCommand');
+      expect(content).toContain(
+        'BTT.update_trigger(trigger.BTTUUID, { json: JSON.stringify({ BTTTerminalCommand: trigger.BTTTerminalCommand }) });',
+      );
+      expect(content).toContain('updatedTriggers');
+      expect(content).not.toContain('delete_trigger');
+    });
+
     test('BTT.get_triggers() が配列を返さない場合にエラーをスローする', () => {
       expect(content).toContain('BTT.get_triggers()');
       expect(content).toContain('throw new Error');
@@ -65,14 +75,25 @@ describe('script/macos/setup-bettertouchtool.js', () => {
       expect(content).toContain('/opt/homebrew/bin/aerospace');
     });
 
-    test('ワークスペース next のトリガーを含む', () => {
+    // BTT のターミナルコマンドには TTY がない。AeroSpace v0.20.0 以降の
+    // workspace next|prev は暗黙の stdin を拒否するため --no-stdin が必須。
+    test('ワークスペース next のトリガーを含む（--no-stdin 付き）', () => {
       expect(content).toContain('CODEX-BTT-AEROSPACE-WORKSPACE-NEXT');
-      expect(content).toContain('workspace --wrap-around next');
+      expect(content).toContain('workspace --wrap-around --no-stdin next');
     });
 
-    test('ワークスペース prev のトリガーを含む', () => {
+    test('ワークスペース prev のトリガーを含む（--no-stdin 付き）', () => {
       expect(content).toContain('CODEX-BTT-AEROSPACE-WORKSPACE-PREV');
-      expect(content).toContain('workspace --wrap-around prev');
+      expect(content).toContain('workspace --wrap-around --no-stdin prev');
+    });
+
+    test('--no-stdin は workspace next|prev だけに付ける（他のサブコマンドでは不正な引数）', () => {
+      const noStdinLines = content.split('\n').filter((line) => line.includes('--no-stdin'));
+      const commandLines = noStdinLines.filter((line) => line.includes('command:'));
+      expect(commandLines).toHaveLength(2);
+      for (const line of commandLines) {
+        expect(line).toMatch(/workspace --wrap-around --no-stdin (next|prev)`/);
+      }
     });
 
     test('ワークスペース back-and-forth のトリガーを含む', () => {
@@ -85,6 +106,18 @@ describe('script/macos/setup-bettertouchtool.js', () => {
       expect(content).toContain('CODEX-BTT-AEROSPACE-FOCUS-RIGHT');
       expect(content).toContain('CODEX-BTT-AEROSPACE-FOCUS-UP');
       expect(content).toContain('CODEX-BTT-AEROSPACE-FOCUS-DOWN');
+    });
+
+    // focus の既定 --boundaries workspace では、1ワークスペース1ウィンドウの
+    // 複数モニター構成で隣のウィンドウが無く、スワイプしても何も起きない
+    test('focus 4方向はモニターをまたいで移動する', () => {
+      expect(content).toContain(
+        'const focusAcrossMonitors = `${aerospace} focus --boundaries all-monitors-outer-frame`;',
+      );
+      for (const dir of ['left', 'right', 'up', 'down']) {
+        expect(content).toContain(`command: \`\${focusAcrossMonitors} ${dir}\``);
+      }
+      expect(content).not.toMatch(/\$\{aerospace\} focus (left|right|up|down)/);
     });
 
     test('Raycast を開くトリガーを含む', () => {

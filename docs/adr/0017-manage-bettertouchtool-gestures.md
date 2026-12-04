@@ -25,7 +25,12 @@ triggers while adding a small managed set of gestures.
 Manage BetterTouchTool through a JXA setup script:
 
 - `script/macos/setup-bettertouchtool.js` is the GitHub-tracked source.
-- The script adds only missing `CODEX-BTT-*` triggers.
+- The script adds missing `CODEX-BTT-*` triggers.
+- When a managed `CODEX-BTT-*` shell trigger already exists and its terminal
+  command differs from the repository, only its `BTTTerminalCommand` is updated
+  (through `update_trigger`). Rerunning the script therefore brings existing
+  installs up to date after a command change; every other field and every
+  non-managed trigger is left as is.
 - The script does not delete existing triggers, including older manual or backup
   restored triggers.
 - BetterTouchTool remains installed and launched through the nix-darwin
@@ -47,11 +52,17 @@ Manage BetterTouchTool through a JXA setup script:
 
 The managed gesture set is:
 
-- 3 finger swipe left/right: AeroSpace workspace next/previous.
+- 3 finger swipe left/right: AeroSpace workspace next/previous
+  (`workspace --wrap-around --no-stdin next|prev`: BetterTouchTool runs terminal
+  commands without a TTY, and since AeroSpace v0.20.0 `workspace next|prev`
+  refuses implicit non-TTY stdin).
 - 3 finger swipe down: send `Cmd+W`.
 - 3 finger tap: AeroSpace workspace back-and-forth.
 - 3 finger click: middle click.
-- 4 finger swipe left/right/up/down: AeroSpace focus movement.
+- 4 finger swipe left/right/up/down: AeroSpace focus movement across monitors.
+  (`focus --boundaries all-monitors-outer-frame <dir>`: the default
+  `--boundaries workspace` does nothing when a workspace holds a single window,
+  which is the usual layout on a multi-monitor desk.)
 - 4 finger tap: open Raycast.
 
 ## Consequences
@@ -68,8 +79,13 @@ The managed gesture set is:
 
 - Applying the setup still requires BetterTouchTool to be installed and scriptable
   on the local Mac.
-- Changes to existing managed triggers require a deliberate manual cleanup or a
-  future migration path, because the default script is append-only.
+- Only the terminal command of existing managed triggers is kept in sync.
+  Changing another field of an existing managed trigger (gesture type, order,
+  a non-shell action) still requires a manual cleanup or a new UUID.
+- A hand edit to the terminal command of a managed `CODEX-BTT-*` trigger is
+  overwritten the next time the script runs.
+- With the native swipes disabled, 3 and 4 finger swipes do nothing while
+  BetterTouchTool is not running.
 - The native swipe gestures cannot be re-enabled from System Settings for long:
   the next `darwin-rebuild switch` writes them back to off.
 - nix-darwin does not reload the trackpad driver settings, so the swipe change

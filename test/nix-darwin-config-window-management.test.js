@@ -38,14 +38,16 @@ describe('AeroSpace window management and BetterTouchTool gestures', () => {
     expect(bttSetup).toContain('CODEX-BTT-CMD-W');
     expect(bttSetup).toContain("BTTShortcutToSend: '55,13'");
     expect(bttSetup).toContain("const aerospace = '/opt/homebrew/bin/aerospace'");
-    expect(bttSetup).toContain('workspace --wrap-around next');
-    expect(bttSetup).toContain('workspace --wrap-around prev');
+    expect(bttSetup).toContain('workspace --wrap-around --no-stdin next');
+    expect(bttSetup).toContain('workspace --wrap-around --no-stdin prev');
     expect(bttSetup).toContain('workspace-back-and-forth');
-    expect(bttSetup).toContain('focus left');
+    expect(bttSetup).toContain('focus --boundaries all-monitors-outer-frame');
     expect(bttSetup).toContain('/usr/bin/open -a Raycast');
-    expect(adr).toContain('The script adds only missing `CODEX-BTT-*` triggers.');
+    expect(adr).toContain('The script adds missing `CODEX-BTT-*` triggers.');
+    expect(adr).toContain('only its `BTTTerminalCommand` is updated');
     expect(adr).toContain('The script does not delete existing triggers');
     expect(adr).toContain('3 finger swipe down: send `Cmd+W`.');
+    expect(adr).toContain('4 finger swipe left/right/up/down: AeroSpace focus movement across monitors.');
   });
 
   test('macOS native 3/4 finger swipes are disabled so BetterTouchTool owns those gestures', () => {
