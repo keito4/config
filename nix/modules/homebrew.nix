@@ -108,6 +108,10 @@ in
       "bettertouchtool"
       "duet"
       "linear"
+      # Word / Excel / PowerPoint / Outlook / OneNote / OneDrive を含む。
+      # 個別 cask (microsoft-excel, onedrive など) とは conflicts_with で併用不可
+      "microsoft-office"
+      "microsoft-teams"
       "notion"
       "notion-calendar"
       "raycast"
@@ -129,13 +133,17 @@ in
 
       # Utilities
       "appcleaner"
+      "arq" # バックアップ
       "blackhole-2ch"
       "calibre"
       "creality-print" # 3D プリンタ用スライサー
       "deepl"
+      "displaylink" # DisplayLink Manager (インストール後に再起動が必要)
       "dropbox"
       "freecad" # 3D CAD
+      "google-drive"
       "google-japanese-ime"
+      "hhkb-studio" # HHKB Studio キーマップツール
       "jordanbaird-ice"
       "libreoffice"
       "parallels-client"

@@ -119,6 +119,13 @@ describe('nix-darwin desktop and Homebrew configuration', () => {
       'hamed-elfayome/claude-usage/claude-usage-tracker',
       'manus',
       'stablyai/orca/orca',
+      // pkg で配布される cask
+      'arq',
+      'displaylink',
+      'google-drive',
+      'hhkb-studio',
+      'microsoft-office',
+      'microsoft-teams',
     ]) {
       expect(homebrewModule).toContain(`"${entry}"`);
     }
@@ -130,5 +137,16 @@ describe('nix-darwin desktop and Homebrew configuration', () => {
     // homebrew/cask の orca は別物（disabled）。gcloud は nixpkgs 管理
     expect(homebrewModule).not.toMatch(/^\s+"orca"/m);
     expect(homebrewModule).not.toContain('"gcloud-cli"');
+
+    // microsoft-office と同時に宣言できない (conflicts_with)
+    for (const conflicting of [
+      'microsoft-excel',
+      'microsoft-outlook',
+      'microsoft-powerpoint',
+      'microsoft-word',
+      'onedrive',
+    ]) {
+      expect(homebrewModule).not.toContain(`"${conflicting}"`);
+    }
   });
 });

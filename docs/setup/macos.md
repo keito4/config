@@ -129,27 +129,20 @@ make credentials
 
 ## 10. Homebrew の宣言に入れていないアプリ
 
-`nix/modules/homebrew.nix` に無いアプリは新端末で一度だけ手で入れる。
+cask が無いアプリは `nix/modules/homebrew.nix` で管理できないため、新端末で一度だけ手で入れる。
 
-pkg で配布される cask は宣言に入れていない。手動導入済みの端末で宣言に足すと、
-次回の `make nix-switch` でインストーラーが再実行されるため。
+| アプリ                               | 入手方法                | 備考                                                     |
+| ------------------------------------ | ----------------------- | -------------------------------------------------------- |
+| Kanary                               | 配布元から入手 (手順 4) |                                                          |
+| screenpipe / Cue / Grok Bot / Pickle | 配布元から入手          |                                                          |
+| Muse                                 | 配布元から入手          | Homebrew の `muse` cask は同名の別アプリなので使わない   |
+| Upright / Vitals                     | 自作アプリを配置        | Homebrew の `vitals` cask は同名の別アプリなので使わない |
 
-```bash
-brew install --cask arq displaylink google-drive hhkb-studio microsoft-office microsoft-teams
-```
+宣言済みの cask のうち、次のものは導入後に手作業が残る。
 
-| アプリ                                         | 入手方法                | 備考                                                     |
-| ---------------------------------------------- | ----------------------- | -------------------------------------------------------- |
-| Arq                                            | cask `arq`              | 既存のバックアップ先へ再接続してバックアップを引き継ぐ   |
-| DisplayLink Manager                            | cask `displaylink`      | 初回起動時に画面収録の許可が必要                         |
-| Google Drive                                   | cask `google-drive`     |                                                          |
-| HHKB Studio キーマップツール                   | cask `hhkb-studio`      |                                                          |
-| Microsoft 365 (Word / Excel / PowerPoint ほか) | cask `microsoft-office` | Outlook / OneDrive を含む                                |
-| Microsoft Teams                                | cask `microsoft-teams`  |                                                          |
-| Kanary                                         | 配布元から入手 (手順 4) | cask なし                                                |
-| screenpipe / Cue / Grok Bot / Pickle           | 配布元から入手          | cask なし                                                |
-| Muse                                           | 配布元から入手          | Homebrew の `muse` cask は同名の別アプリなので使わない   |
-| Upright / Vitals                               | 自作アプリを配置        | Homebrew の `vitals` cask は同名の別アプリなので使わない |
+- **DisplayLink Manager** (`displaylink`): インストール後に再起動し、画面収録を許可する
+- **Arq** (`arq`): 既存のバックアップ先へ再接続してバックアップを引き継ぐ
+- **Microsoft 365** (`microsoft-office` / `microsoft-teams`): サインインしてライセンスを有効化する
 
 ## 11. アプリ設定の移行
 
