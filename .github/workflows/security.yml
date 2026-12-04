@@ -12,6 +12,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'npm/global.json'
+      - '.npm-audit-allowlist.json'
       - '.github/workflows/security.yml'
   pull_request:
     branches: [main, pre-production, production]
@@ -24,6 +25,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'npm/global.json'
+      - '.npm-audit-allowlist.json'
       - '.github/workflows/security.yml'
   schedule:
     - cron: '0 5 * * *'
@@ -80,8 +82,11 @@ jobs:
 
       - uses: ./.github/actions/setup-node-ci
 
+      # critical を 1 件でも検知したら失敗する。npm audit には除外の仕組みが無いため、
+      # 修正版を取り込めないものだけを .npm-audit-allowlist.json で、アドバイザリ・パス・
+      # レビュー期限を指定して通す (期限を過ぎた例外は無効)。
       - name: Run npm audit
-        run: npm audit --audit-level=critical
+        run: node script/npm-audit-gate.js
 
       - name: Generate audit report
         if: always()
