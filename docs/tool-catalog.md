@@ -156,7 +156,7 @@ Linux bootstrap は `brew/LinuxBrewfile` を使用する。共通リスト生成
 
 | カテゴリ        | ツール                                      |
 | --------------- | ------------------------------------------- |
-| 言語/ランタイム | deno, openjdk, pipenv, uv, gcc              |
+| 言語/ランタイム | deno, openjdk, python3, pipenv, uv, gcc     |
 | VCS/Git         | git, gh, ghq, tig, git-lfs                  |
 | ユーティリティ  | jq, fzf, peco, tree, coreutils, trash, gawk |
 

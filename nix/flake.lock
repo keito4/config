@@ -60,11 +60,11 @@
     "private-config": {
       "flake": false,
       "locked": {
-        "lastModified": 1790649327,
-        "narHash": "sha256-qJgyF4LSKWL7nekNqgImHkPXljkG1DPY4Xd5ecnLI0U=",
+        "lastModified": 1796357727,
+        "narHash": "sha256-yRY9vklqU/aCKTdpzilANya7ZjOzh7SzN/Rosb/eyWg=",
         "ref": "refs/heads/main",
-        "rev": "27b3a96ffd7b81fe7f72bbec5631ba2701929063",
-        "revCount": 386,
+        "rev": "9c8a5d41ce396f8b8731503347ce704b483c4309",
+        "revCount": 668,
         "type": "git",
         "url": "https://github.com/keito4/private-config.git"
       },

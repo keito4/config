@@ -149,4 +149,18 @@ describe('nix-darwin desktop and Homebrew configuration', () => {
       expect(homebrewModule).not.toContain(`"${conflicting}"`);
     }
   });
+
+  test('skhd comes from the renamed asmvik tap, not the re-registered koekeishiya name', () => {
+    const homebrewModule = readRepoFile('nix/modules/homebrew.nix');
+
+    expect(homebrewModule).toContain('"asmvik/formulae"');
+    expect(homebrewModule).toContain('"asmvik/formulae/skhd"');
+    expect(homebrewModule).not.toContain('"koekeishiya/');
+  });
+
+  test('host provides Python 3.11+ for private-config scripts that import tomllib', () => {
+    const packages = readRepoFile('nix/home/packages.nix');
+
+    expect(packages).toMatch(/^\s+python3\b/m);
+  });
 });
