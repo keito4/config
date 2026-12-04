@@ -95,4 +95,40 @@ describe('nix-darwin desktop and Homebrew configuration', () => {
     expect(homebrewModule).not.toContain('"tailscale"');
     expect(homebrewModule).not.toContain('"koekeishiya/formulae/yabai"');
   });
+
+  test('Homebrew declares the apps carried over to a new machine', () => {
+    const homebrewModule = readRepoFile('nix/modules/homebrew.nix');
+
+    // tap 由来のものは同名 cask/formula との取り違えを避けるため完全名で宣言する
+    for (const entry of [
+      'hamed-elfayome/claude-usage',
+      'phuryn/claude-usage',
+      'stablyai/orca',
+      'phuryn/claude-usage/claude-usage',
+      'cmake',
+      'openjdk@17',
+      'pango',
+      'pkgconf',
+      'sccache',
+      'scrcpy',
+      'android-commandlinetools',
+      'beeper',
+      'creality-print',
+      'freecad',
+      'godot',
+      'hamed-elfayome/claude-usage/claude-usage-tracker',
+      'manus',
+      'stablyai/orca/orca',
+    ]) {
+      expect(homebrewModule).toContain(`"${entry}"`);
+    }
+
+    expect(homebrewModule).toContain('"Numbers" = 361304891;');
+    expect(homebrewModule).toContain('"Pages" = 361309726;');
+    expect(homebrewModule).toContain('"Prime Video" = 545519333;');
+
+    // homebrew/cask の orca は別物（disabled）。gcloud は nixpkgs 管理
+    expect(homebrewModule).not.toMatch(/^\s+"orca"/m);
+    expect(homebrewModule).not.toContain('"gcloud-cli"');
+  });
 });

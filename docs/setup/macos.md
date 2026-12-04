@@ -127,6 +127,41 @@ make credentials
   ビリティで skhd を削除・再追加すると、以後の更新でも許可が保持される
 - **Xcode**: 初回起動時のライセンス同意 (`sudo xcodebuild -license accept` でも可)
 
+## 10. Homebrew の宣言に入れていないアプリ
+
+`nix/modules/homebrew.nix` に無いアプリは新端末で一度だけ手で入れる。
+
+pkg で配布される cask は宣言に入れていない。手動導入済みの端末で宣言に足すと、
+次回の `make nix-switch` でインストーラーが再実行されるため。
+
+```bash
+brew install --cask arq displaylink google-drive hhkb-studio microsoft-office microsoft-teams
+```
+
+| アプリ                                         | 入手方法                | 備考                                                     |
+| ---------------------------------------------- | ----------------------- | -------------------------------------------------------- |
+| Arq                                            | cask `arq`              | 既存のバックアップ先へ再接続してバックアップを引き継ぐ   |
+| DisplayLink Manager                            | cask `displaylink`      | 初回起動時に画面収録の許可が必要                         |
+| Google Drive                                   | cask `google-drive`     |                                                          |
+| HHKB Studio キーマップツール                   | cask `hhkb-studio`      |                                                          |
+| Microsoft 365 (Word / Excel / PowerPoint ほか) | cask `microsoft-office` | Outlook / OneDrive を含む                                |
+| Microsoft Teams                                | cask `microsoft-teams`  |                                                          |
+| Kanary                                         | 配布元から入手 (手順 4) | cask なし                                                |
+| screenpipe / Cue / Grok Bot / Pickle           | 配布元から入手          | cask なし                                                |
+| Muse                                           | 配布元から入手          | Homebrew の `muse` cask は同名の別アプリなので使わない   |
+| Upright / Vitals                               | 自作アプリを配置        | Homebrew の `vitals` cask は同名の別アプリなので使わない |
+
+## 11. アプリ設定の移行
+
+| 対象                                             | 方法                                                                                                 |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| zsh / git / tmux / AeroSpace / 入力ソース / Dock | 作業不要 (nix-darwin / home-manager が配置する)                                                      |
+| Claude Code / Codex / Cursor / Gemini / MCP      | 手順 7 の `make claude-setup` と `./script/import.sh`                                                |
+| BetterTouchTool のジェスチャー                   | `script/macos/setup-bettertouchtool.js` ([ADR 0017](../adr/0017-manage-bettertouchtool-gestures.md)) |
+| Raycast                                          | 旧端末で設定をエクスポートし、新端末でインポートする (Cloud Sync を使っていれば不要)                 |
+| Stream Deck                                      | 旧端末でプロファイルをバックアップし、新端末で復元する                                               |
+| 1Password / Notion / Linear / Slack / ブラウザ   | サインインすれば同期される                                                                           |
+
 ## トラブルシューティング
 
 | 症状                                                          | 原因 / 対処                                                                                                                                                                                                        |

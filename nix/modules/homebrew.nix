@@ -5,8 +5,11 @@ let
   taps = [
     "1password/tap"
     "asheshgoplani/tap"
+    "hamed-elfayome/claude-usage"
     "koekeishiya/formulae"
     "nikitabobko/tap"
+    "phuryn/claude-usage"
+    "stablyai/orca"
     "supabase/tap"
     "ynqa/tap"
     "yukiarrr/tap"
@@ -44,13 +47,19 @@ in
       "bash" # bash 4+ (setup-claude.sh や typeset -g を使うスクリプトが必要。macOS 標準は 3.2)
       "bats-core" # BATS (test/integration/ の実行に必要)
       "cliclick" # macOS automation
+      "cmake" # ネイティブ拡張のビルド
       "cocoapods" # iOS/Flutter 依存管理
       "doppler" # Doppler secret management CLI
       "gitleaks" # 資格情報スキャン (security-credential-scan)
       "jadx" # APK デコンパイラ (Android 実機デバッグ用)
       "mas" # Mac App Store CLI
+      "openjdk@17" # Android ビルド用 JDK (nixpkgs の openjdk は最新系)
       "opentofu" # Terraform 互換 IaC
+      "pango" # テキスト描画ライブラリ (ネイティブ拡張のビルド)
       "pinentry-mac" # GPG pinentry for macOS
+      "pkgconf" # pkg-config 互換 (ネイティブ拡張のビルド)
+      "sccache" # コンパイルキャッシュ
+      "scrcpy" # Android 実機の画面ミラーリング・操作
       "swiftlint" # Swift linter
       "terragrunt" # Terraform/OpenTofu ラッパー
       "xcodegen" # Xcode プロジェクト生成
@@ -58,6 +67,7 @@ in
 
       # Tap-dependent formulae
       "koekeishiya/formulae/skhd"
+      "phuryn/claude-usage/claude-usage" # Claude Code の利用量ダッシュボード
       "supabase/tap/supabase"
       "ynqa/tap/jnv"
       "yukiarrr/tap/ecsk"
@@ -72,12 +82,14 @@ in
       # Development Tools
       # gcloud は nixpkgs の google-cloud-sdk で管理（cask の postinstall が
       # virtualenv コマンドを要求し、新規マシンで失敗するため）
+      "android-commandlinetools" # sdkmanager / avdmanager
       "android-platform-tools" # adb (Android 実機デバッグ用)
       "android-studio"
       "cursor"
       "dotnet-sdk"
       "elgato-stream-deck"
       "flutter"
+      "godot" # 2D/3D ゲームエンジン
       "lm-studio"
       "ngrok"
       "orbstack"
@@ -86,6 +98,7 @@ in
       "visual-studio-code"
 
       # Communication
+      "beeper" # 統合チャットクライアント
       "discord"
       "slack"
       "zoom"
@@ -104,6 +117,10 @@ in
       "chatgpt"
       "claude"
       "cmux"
+      "hamed-elfayome/claude-usage/claude-usage-tracker" # Claude 利用上限のメニューバー表示
+      "manus" # Manus Studio
+      # homebrew/cask の orca は別物 (disabled) なので tap の完全名で指定する
+      "stablyai/orca/orca"
       "typeless" # AI voice dictation
 
       # Browsers
@@ -114,8 +131,10 @@ in
       "appcleaner"
       "blackhole-2ch"
       "calibre"
+      "creality-print" # 3D プリンタ用スライサー
       "deepl"
       "dropbox"
+      "freecad" # 3D CAD
       "google-japanese-ime"
       "jordanbaird-ice"
       "libreoffice"
@@ -131,7 +150,10 @@ in
     masApps = {
       "Keynote" = 361285480;
       "LINE" = 539883307;
+      "Numbers" = 361304891;
+      "Pages" = 361309726;
       "Paste" = 967805235;
+      "Prime Video" = 545519333;
       "Windows App" = 1295203466;
       "Xcode" = 497799835;
     };
