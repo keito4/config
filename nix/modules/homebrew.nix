@@ -133,6 +133,7 @@ in
 
       # Browsers
       "google-chrome"
+      "thebrowsercompany-dia"
 
       # Utilities
       "appcleaner"
