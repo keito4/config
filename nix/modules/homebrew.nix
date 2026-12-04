@@ -132,8 +132,8 @@ in
       "typeless" # AI voice dictation
 
       # Browsers
-      "arc"
       "google-chrome"
+      "thebrowsercompany-dia"
 
       # Utilities
       "appcleaner"
