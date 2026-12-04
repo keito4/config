@@ -9,6 +9,9 @@
     deno
     (pkgs.callPackage ./nodejs-security.nix { })
     openjdk
+    # private-config のホスト側スクリプト（agent-deck/install-codex-profile.py・worklog/install_hooks.py 等）が
+    # tomllib（Python 3.11+）を使う。macOS 標準の /usr/bin/python3 は 3.9 で動かないため Nix で入れる
+    python3
     pipenv
     uv
     gcc
