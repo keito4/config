@@ -154,6 +154,32 @@ cask が無いアプリは `nix/modules/homebrew.nix` で管理できないた�
 | Raycast                                          | 旧端末で設定をエクスポートし、新端末でインポートする (Cloud Sync を使っていれば不要)                 |
 | Stream Deck                                      | 旧端末でプロファイルをバックアップし、新端末で復元する                                               |
 | 1Password / Notion / Linear / Slack / ブラウザ   | サインインすれば同期される                                                                           |
+| screenpipe                                       | 下の「screenpipe の移行」の手順でコピーする                                                          |
+
+### screenpipe の移行
+
+クラウド同期を使っていなければ、設定は `~/.screenpipe` にしか無い。次の表のとおりに移す。
+
+| 対象                  | 場所                                                      | 扱い                                                |
+| --------------------- | --------------------------------------------------------- | --------------------------------------------------- |
+| アプリの設定          | `~/.screenpipe/store.bin`                                 | コピーする                                          |
+| パイプの定義          | `~/.screenpipe/pipes/<名前>/pipe.md`                      | コピーする (同じフォルダのログと作業ファイルは不要) |
+| 常駐タスク (launchd)  | private-config の `.claude/scheduled-tasks/screenpipe-*/` | 各フォルダの説明を読み、`install.sh` で入れ直す     |
+| 接続先の認証情報      | `~/.screenpipe/secrets.sqlite`                            | コピーせず、新端末で接続し直す                      |
+| 録画・音声・検索用 DB | `~/.screenpipe/storage` / `~/.screenpipe/data`            | 過去の記録が要るときだけコピーする (数十 GB になる) |
+
+```bash
+# 両方の端末で screenpipe をメニューから終了してから、新端末で実行する。
+# 起動中は screenpipe が store.bin を上書きするので、コピーした設定が残らない。
+OLD=<旧端末のホスト名>
+mkdir -p ~/.screenpipe/pipes
+rsync -a "$OLD:.screenpipe/store.bin" ~/.screenpipe/
+rsync -a --prune-empty-dirs --include='*/' --include='pipe.md' --exclude='*' \
+  "$OLD:.screenpipe/pipes/" ~/.screenpipe/pipes/
+```
+
+- `store.bin` は端末の識別子 (`deviceId`) も含む。旧端末でも screenpipe を使い続ける場合の動作は確認していない
+- この手順は新端末での復元をまだ試していない。実施したら結果に合わせて更新する
 
 ## トラブルシューティング
 
