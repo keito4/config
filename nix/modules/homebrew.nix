@@ -132,7 +132,6 @@ in
       "typeless" # AI voice dictation
 
       # Browsers
-      "arc"
       "google-chrome"
 
       # Utilities
