@@ -32,6 +32,18 @@ Manage BetterTouchTool through a JXA setup script:
   Homebrew and launchd configuration.
 - BetterTouchTool preset exports stay local backups, not repository-managed
   artifacts.
+- macOS native 3 and 4 finger swipe gestures are disabled by the nix-darwin
+  configuration, so BetterTouchTool receives the swipes instead of the native
+  space switching, Mission Control, and App Exposé gestures:
+  - `nix/hosts/darwin/default.nix` sets `system.defaults.trackpad`
+    `Trackpad{Three,Four}Finger{Horiz,Vert}SwipeGesture = 0` (written to both
+    the built-in and Bluetooth trackpad domains) and `system.defaults.dock`
+    `showMissionControlGestureEnabled` / `showAppExposeGestureEnabled = false`.
+  - `nix/home/trackpad-gestures.nix` sets the `-currentHost` `NSGlobalDomain`
+    `com.apple.trackpad.{three,four}Finger{Horiz,Vert}SwipeGesture = 0` through
+    home-manager `targets.darwin.currentHostDefaults`, because nix-darwin has no
+    `-currentHost` writer.
+  - The 3 finger tap and 4 finger pinch settings are left to the user.
 
 The managed gesture set is:
 
@@ -58,6 +70,11 @@ The managed gesture set is:
   on the local Mac.
 - Changes to existing managed triggers require a deliberate manual cleanup or a
   future migration path, because the default script is append-only.
+- The native swipe gestures cannot be re-enabled from System Settings for long:
+  the next `darwin-rebuild switch` writes them back to off.
+- nix-darwin does not reload the trackpad driver settings, so the swipe change
+  takes effect after the next login (or after running
+  `/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u`).
 
 ### Mitigation
 

@@ -47,4 +47,44 @@ describe('AeroSpace window management and BetterTouchTool gestures', () => {
     expect(adr).toContain('The script does not delete existing triggers');
     expect(adr).toContain('3 finger swipe down: send `Cmd+W`.');
   });
+
+  test('macOS native 3/4 finger swipes are disabled so BetterTouchTool owns those gestures', () => {
+    const darwinHost = readRepoFile('nix/hosts/darwin/default.nix');
+    const homeDefault = readRepoFile('nix/home/default.nix');
+    const currentHost = readRepoFile('nix/home/trackpad-gestures.nix');
+    const adr = readRepoFile('docs/adr/0017-manage-bettertouchtool-gestures.md');
+
+    // nix-darwin の system.defaults.trackpad は内蔵・Bluetooth 両方の
+    // トラックパッド domain に書く。2 のままだと標準のスペース切替・
+    // Mission Control が BTT の AeroSpace ジェスチャーを食う。
+    expect(darwinHost).toContain('trackpad = {');
+    for (const key of [
+      'TrackpadThreeFingerHorizSwipeGesture',
+      'TrackpadThreeFingerVertSwipeGesture',
+      'TrackpadFourFingerHorizSwipeGesture',
+      'TrackpadFourFingerVertSwipeGesture',
+    ]) {
+      expect(darwinHost).toContain(`${key} = 0;`);
+    }
+    expect(darwinHost).toContain('showMissionControlGestureEnabled = false;');
+    expect(darwinHost).toContain('showAppExposeGestureEnabled = false;');
+
+    // 3本指タップと4本指ピンチは宣言しない（本人の設定のまま触らない）
+    expect(darwinHost).not.toContain('TrackpadThreeFingerTapGesture');
+    expect(darwinHost).not.toContain('TrackpadFourFingerPinchGesture');
+
+    // -currentHost の NSGlobalDomain は nix-darwin で書けないため home-manager で宣言する
+    expect(homeDefault).toContain('./trackpad-gestures.nix');
+    expect(currentHost).toContain('targets.darwin.currentHostDefaults.NSGlobalDomain = {');
+    for (const key of [
+      'threeFingerHorizSwipeGesture',
+      'threeFingerVertSwipeGesture',
+      'fourFingerHorizSwipeGesture',
+      'fourFingerVertSwipeGesture',
+    ]) {
+      expect(currentHost).toContain(`"com.apple.trackpad.${key}" = 0;`);
+    }
+
+    expect(adr).toContain('macOS native 3 and 4 finger swipe gestures are disabled');
+  });
 });

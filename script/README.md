@@ -47,6 +47,14 @@ osascript -l JavaScript ./script/macos/setup-bettertouchtool.js
 | 4 finger swipe left/right/up/down | AeroSpace focus movement           |
 | 4 finger tap                      | Open Raycast                       |
 
+**Native swipes**: macOS's own 3 and 4 finger swipes (space switching, Mission
+Control, App Exposé) would take these gestures before BetterTouchTool sees
+them. They are disabled by config, not by this script:
+`nix/hosts/darwin/default.nix` (`system.defaults.trackpad` and `dock`) and
+`nix/home/trackpad-gestures.nix` (the `-currentHost` keys). After
+`darwin-rebuild switch`, log out and back in for the trackpad change to apply.
+See [ADR 0017](../docs/adr/0017-manage-bettertouchtool-gestures.md).
+
 ### codex-config-merge.py
 
 Deploys the repository's shared `.codex/config.toml` onto the terminal's real
