@@ -2,8 +2,9 @@
 
 let
   # brew trust（Homebrew 6+）にも渡すため let で束ねる
+  # 1password/tap は現行 Homebrew で tap 自体が不正扱い（Linux stanza 欠落）になり tap できない。
+  # 1password / 1password-cli は公式 cask にあるため tap は不要。
   taps = [
-    "1password/tap"
     "asheshgoplani/tap"
     "koekeishiya/formulae"
     "nikitabobko/tap"
@@ -120,7 +121,7 @@ in
       "jordanbaird-ice"
       "libreoffice"
       "parallels-client"
-      "qblocker"
+      # qblocker は 2026-04-01 に Homebrew で disabled（upstream 非保守）になったため外した
       "the-unarchiver"
 
       # Network
