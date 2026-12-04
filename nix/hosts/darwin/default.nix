@@ -68,6 +68,20 @@
         mru-spaces = false;
         persistent-apps = [ ];
         persistent-others = [ ];
+        # 3本・4本指の上下スワイプは BetterTouchTool のジェスチャーに渡す（ADR 0017）
+        showMissionControlGestureEnabled = false;
+        showAppExposeGestureEnabled = false;
+      };
+      # Trackpad: macOS 標準の3本・4本指スワイプを無効化し、BetterTouchTool
+      # (script/macos/setup-bettertouchtool.js) のジェスチャーと競合させない（ADR 0017）。
+      # 内蔵・Bluetooth 両方のトラックパッド domain に書かれる。-currentHost 側の
+      # com.apple.trackpad.* は nix/home/trackpad-gestures.nix で宣言する。
+      # 3本指タップ・4本指ピンチは対象外（触らない）。
+      trackpad = {
+        TrackpadThreeFingerHorizSwipeGesture = 0;
+        TrackpadThreeFingerVertSwipeGesture = 0;
+        TrackpadFourFingerHorizSwipeGesture = 0;
+        TrackpadFourFingerVertSwipeGesture = 0;
       };
       # Menu bar
       controlcenter = {

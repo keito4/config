@@ -25,21 +25,45 @@ triggers while adding a small managed set of gestures.
 Manage BetterTouchTool through a JXA setup script:
 
 - `script/macos/setup-bettertouchtool.js` is the GitHub-tracked source.
-- The script adds only missing `CODEX-BTT-*` triggers.
+- The script adds missing `CODEX-BTT-*` triggers.
+- When a managed `CODEX-BTT-*` shell trigger already exists and its terminal
+  command differs from the repository, only its `BTTTerminalCommand` is updated
+  (through `update_trigger`). Rerunning the script therefore brings existing
+  installs up to date after a command change; every other field and every
+  non-managed trigger is left as is.
 - The script does not delete existing triggers, including older manual or backup
   restored triggers.
 - BetterTouchTool remains installed and launched through the nix-darwin
   Homebrew and launchd configuration.
 - BetterTouchTool preset exports stay local backups, not repository-managed
   artifacts.
+- macOS native 3 and 4 finger swipe gestures are disabled by the nix-darwin
+  configuration, so BetterTouchTool receives the swipes instead of the native
+  space switching, Mission Control, and App Exposé gestures:
+  - `nix/hosts/darwin/default.nix` sets `system.defaults.trackpad`
+    `Trackpad{Three,Four}Finger{Horiz,Vert}SwipeGesture = 0` (written to both
+    the built-in and Bluetooth trackpad domains) and `system.defaults.dock`
+    `showMissionControlGestureEnabled` / `showAppExposeGestureEnabled = false`.
+  - `nix/home/trackpad-gestures.nix` sets the `-currentHost` `NSGlobalDomain`
+    `com.apple.trackpad.{three,four}Finger{Horiz,Vert}SwipeGesture = 0` through
+    home-manager `targets.darwin.currentHostDefaults`, because nix-darwin has no
+    `-currentHost` writer.
+  - The 3 finger tap and 4 finger pinch settings are left to the user.
 
 The managed gesture set is:
 
-- 3 finger swipe left/right: AeroSpace workspace next/previous.
+- 3 finger swipe left/right: AeroSpace workspace next/previous
+  (`workspace --wrap-around --no-stdin next|prev`: BetterTouchTool runs terminal
+  commands without a TTY, and since AeroSpace v0.20.0 `workspace next|prev`
+  refuses implicit non-TTY stdin).
+- 3 finger swipe up: open Mission Control through BetterTouchTool.
 - 3 finger swipe down: send `Cmd+W`.
 - 3 finger tap: AeroSpace workspace back-and-forth.
 - 3 finger click: middle click.
-- 4 finger swipe left/right/up/down: AeroSpace focus movement.
+- 4 finger swipe left/right/up/down: AeroSpace focus movement across monitors.
+  (`focus --boundaries all-monitors-outer-frame <dir>`: the default
+  `--boundaries workspace` does nothing when a workspace holds a single window,
+  which is the usual layout on a multi-monitor desk.)
 - 4 finger tap: open Raycast.
 
 ## Consequences
@@ -56,8 +80,18 @@ The managed gesture set is:
 
 - Applying the setup still requires BetterTouchTool to be installed and scriptable
   on the local Mac.
-- Changes to existing managed triggers require a deliberate manual cleanup or a
-  future migration path, because the default script is append-only.
+- Only the terminal command of existing managed triggers is kept in sync.
+  Changing another field of an existing managed trigger (gesture type, order,
+  a non-shell action) still requires a manual cleanup or a new UUID.
+- A hand edit to the terminal command of a managed `CODEX-BTT-*` trigger is
+  overwritten the next time the script runs.
+- With the native swipes disabled, 3 and 4 finger swipes do nothing while
+  BetterTouchTool is not running.
+- The native swipe gestures cannot be re-enabled from System Settings for long:
+  the next `darwin-rebuild switch` writes them back to off.
+- nix-darwin does not reload the trackpad driver settings, so the swipe change
+  takes effect after the next login (or after running
+  `/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u`).
 
 ### Mitigation
 

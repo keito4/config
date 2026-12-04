@@ -15,6 +15,7 @@
     ./input-source.nix
     ./kanary.nix
     ./cmux.nix
+    ./trackpad-gestures.nix
   ];
 
   home = {

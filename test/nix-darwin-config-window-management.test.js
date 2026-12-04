@@ -38,13 +38,55 @@ describe('AeroSpace window management and BetterTouchTool gestures', () => {
     expect(bttSetup).toContain('CODEX-BTT-CMD-W');
     expect(bttSetup).toContain("BTTShortcutToSend: '55,13'");
     expect(bttSetup).toContain("const aerospace = '/opt/homebrew/bin/aerospace'");
-    expect(bttSetup).toContain('workspace --wrap-around next');
-    expect(bttSetup).toContain('workspace --wrap-around prev');
+    expect(bttSetup).toContain('workspace --wrap-around --no-stdin next');
+    expect(bttSetup).toContain('workspace --wrap-around --no-stdin prev');
     expect(bttSetup).toContain('workspace-back-and-forth');
-    expect(bttSetup).toContain('focus left');
+    expect(bttSetup).toContain('focus --boundaries all-monitors-outer-frame');
     expect(bttSetup).toContain('/usr/bin/open -a Raycast');
-    expect(adr).toContain('The script adds only missing `CODEX-BTT-*` triggers.');
+    expect(adr).toContain('The script adds missing `CODEX-BTT-*` triggers.');
+    expect(adr).toContain('only its `BTTTerminalCommand` is updated');
     expect(adr).toContain('The script does not delete existing triggers');
     expect(adr).toContain('3 finger swipe down: send `Cmd+W`.');
+    expect(adr).toContain('4 finger swipe left/right/up/down: AeroSpace focus movement across monitors.');
+  });
+
+  test('macOS native 3/4 finger swipes are disabled so BetterTouchTool owns those gestures', () => {
+    const darwinHost = readRepoFile('nix/hosts/darwin/default.nix');
+    const homeDefault = readRepoFile('nix/home/default.nix');
+    const currentHost = readRepoFile('nix/home/trackpad-gestures.nix');
+    const adr = readRepoFile('docs/adr/0017-manage-bettertouchtool-gestures.md');
+
+    // nix-darwin の system.defaults.trackpad は内蔵・Bluetooth 両方の
+    // トラックパッド domain に書く。2 のままだと標準のスペース切替・
+    // Mission Control が BTT の AeroSpace ジェスチャーを食う。
+    expect(darwinHost).toContain('trackpad = {');
+    for (const key of [
+      'TrackpadThreeFingerHorizSwipeGesture',
+      'TrackpadThreeFingerVertSwipeGesture',
+      'TrackpadFourFingerHorizSwipeGesture',
+      'TrackpadFourFingerVertSwipeGesture',
+    ]) {
+      expect(darwinHost).toContain(`${key} = 0;`);
+    }
+    expect(darwinHost).toContain('showMissionControlGestureEnabled = false;');
+    expect(darwinHost).toContain('showAppExposeGestureEnabled = false;');
+
+    // 3本指タップと4本指ピンチは宣言しない（本人の設定のまま触らない）
+    expect(darwinHost).not.toContain('TrackpadThreeFingerTapGesture');
+    expect(darwinHost).not.toContain('TrackpadFourFingerPinchGesture');
+
+    // -currentHost の NSGlobalDomain は nix-darwin で書けないため home-manager で宣言する
+    expect(homeDefault).toContain('./trackpad-gestures.nix');
+    expect(currentHost).toContain('targets.darwin.currentHostDefaults.NSGlobalDomain = {');
+    for (const key of [
+      'threeFingerHorizSwipeGesture',
+      'threeFingerVertSwipeGesture',
+      'fourFingerHorizSwipeGesture',
+      'fourFingerVertSwipeGesture',
+    ]) {
+      expect(currentHost).toContain(`"com.apple.trackpad.${key}" = 0;`);
+    }
+
+    expect(adr).toContain('macOS native 3 and 4 finger swipe gestures are disabled');
   });
 });
