@@ -79,6 +79,17 @@ const shellTriggers = [
 
 const directTriggers = [
   {
+    BTTUUID: 'CODEX-BTT-MISSION-CONTROL',
+    BTTTriggerType: 102,
+    BTTTriggerTypeDescription: '3 Finger Swipe Up',
+    BTTTriggerClass: 'BTTTriggerTypeTouchpadAll',
+    BTTPredefinedActionType: 5,
+    BTTPredefinedActionName: 'Mission Control',
+    BTTEnabled: 1,
+    BTTEnabled2: 1,
+    BTTOrder: 22,
+  },
+  {
     BTTUUID: 'CODEX-BTT-CMD-W',
     BTTTriggerType: 103,
     BTTTriggerTypeDescription: '3 Finger Swipe Down',

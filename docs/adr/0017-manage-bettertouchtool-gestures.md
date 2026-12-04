@@ -56,6 +56,7 @@ The managed gesture set is:
   (`workspace --wrap-around --no-stdin next|prev`: BetterTouchTool runs terminal
   commands without a TTY, and since AeroSpace v0.20.0 `workspace next|prev`
   refuses implicit non-TTY stdin).
+- 3 finger swipe up: open Mission Control through BetterTouchTool.
 - 3 finger swipe down: send `Cmd+W`.
 - 3 finger tap: AeroSpace workspace back-and-forth.
 - 3 finger click: middle click.

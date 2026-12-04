@@ -4,8 +4,7 @@
  * script/macos/setup-bettertouchtool.js のテスト。
  *
  * このスクリプトは JXA (JavaScript for Automation) で BTT API を呼び出すため、
- * macOS 上での実行テストはできない。代わりにスクリプトの構造・データ整合性を
- * 文字列検査で確認する。
+ * テストでは BTT API をスタブに置き換え、登録内容とスクリプトの構造を確認する。
  *
  * チェック観点:
  *   - トリガー UUID の一意性（重複があると BTT が誤動作する）
@@ -16,6 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const vm = require('node:vm');
 
 const scriptPath = path.join(__dirname, '../script/macos/setup-bettertouchtool.js');
 
@@ -127,6 +127,30 @@ describe('script/macos/setup-bettertouchtool.js', () => {
   });
 
   describe('direct トリガーの存在', () => {
+    test('3本指の上スワイプに Mission Control を1件だけ登録する', () => {
+      const addNewTrigger = jest.fn();
+      vm.runInNewContext(content, {
+        Application: () => ({
+          get_triggers: () => '[]',
+          add_new_trigger: addNewTrigger,
+        }),
+      });
+
+      const swipeUpTriggers = addNewTrigger.mock.calls
+        .map(([json]) => JSON.parse(json))
+        .filter((trigger) => trigger.BTTTriggerType === 102);
+
+      expect(swipeUpTriggers).toEqual([
+        expect.objectContaining({
+          BTTUUID: 'CODEX-BTT-MISSION-CONTROL',
+          BTTTriggerClass: 'BTTTriggerTypeTouchpadAll',
+          BTTPredefinedActionType: 5,
+          BTTEnabled: 1,
+          BTTEnabled2: 1,
+        }),
+      ]);
+    });
+
     test('Cmd+W (3 Finger Swipe Down) トリガーを含む', () => {
       expect(content).toContain('CODEX-BTT-CMD-W');
     });

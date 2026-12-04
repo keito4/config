@@ -44,6 +44,7 @@ osascript -l JavaScript ./script/macos/setup-bettertouchtool.js
 | Gesture                           | Action                                   |
 | --------------------------------- | ---------------------------------------- |
 | 3 finger swipe left/right         | AeroSpace workspace next/previous        |
+| 3 finger swipe up                 | Open Mission Control                     |
 | 3 finger swipe down               | `Cmd+W`                                  |
 | 3 finger tap                      | AeroSpace workspace back-and-forth       |
 | 3 finger click                    | Middle click                             |
