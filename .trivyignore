@@ -23,6 +23,20 @@
 CVE-2026-102828
 CVE-2026-102829
 
+# CVE-2026-137199: cross-spawn: command injection on Windows when spawning batch files
+# Severity: CRITICAL
+# Affected: cross-spawn 7.0.6 (tmp/node_modules/takt/node_modules/cross-spawn)
+# Fixed in: cross-spawn 7.1.0
+# Reason: takt ships cross-spawn inside its tarball (bundleDependencies), so neither a
+#   lockfile update nor an npm override can replace it. takt 0.78.0 still bundles 7.0.6.
+# Risk: Windows only. takt runs on Linux CI runners and in this Linux image.
+# Expected resolution: Remove this entry and the one in .npm-audit-allowlist.json once
+#   takt bundles cross-spawn >= 7.1.0.
+# Tracking: https://github.com/keito4/config/issues/1511
+# Note 2026-12-04: Accepted per owner decision.
+# Review date: 2027-01-10
+CVE-2026-137199
+
 # Removed 2026-11-11 (monthly maintenance, re-verified by scanning without them):
 #
 # - CVE-2026-56854 (golang.org/x/crypto/ssh via 1Password CLI, Review date 2026-11-08)

@@ -1,0 +1,12 @@
+{
+  "exceptions": [
+    {
+      "advisory": "GHSA-ghv9-86vm-4v8m",
+      "package": "cross-spawn",
+      "paths": ["node_modules/takt/node_modules/cross-spawn"],
+      "reviewDate": "2027-01-10",
+      "tracking": "https://github.com/keito4/config/issues/1511",
+      "reason": "takt ships cross-spawn 7.0.6 inside its tarball (bundleDependencies), so neither a lockfile update nor an npm override can replace it; takt 0.78.0, the latest release on 2026-12-04, still bundles 7.0.6. The advisory is command injection on Windows when spawning batch files, and takt runs only on Linux CI runners and in the Linux devcontainer image. Accepted per owner decision on 2026-12-04. Remove this entry once takt bundles cross-spawn >= 7.1.0."
+    }
+  ]
+}
