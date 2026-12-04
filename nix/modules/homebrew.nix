@@ -2,10 +2,14 @@
 
 let
   # brew trust（Homebrew 6+）にも渡すため let で束ねる
+  # 1password/tap は現行 Homebrew で tap 自体が不正扱い（Linux stanza 欠落）になり tap できない。
+  # 1password / 1password-cli は公式 cask にあるため tap は不要。
+  # skhd の tap は作者のアカウント改名で koekeishiya → asmvik に移った。旧名 koekeishiya は
+  # 現在別人が取得しているため（GitHub の転送が切れると別人の formula を取り込みうる）、
+  # 必ず asmvik を指定する。
   taps = [
-    "1password/tap"
     "asheshgoplani/tap"
-    "koekeishiya/formulae"
+    "asmvik/formulae"
     "nikitabobko/tap"
     "supabase/tap"
     "ynqa/tap"
@@ -57,7 +61,7 @@ in
       "yq" # YAML/JSON プロセッサ
 
       # Tap-dependent formulae
-      "koekeishiya/formulae/skhd"
+      "asmvik/formulae/skhd"
       "supabase/tap/supabase"
       "ynqa/tap/jnv"
       "yukiarrr/tap/ecsk"
@@ -120,7 +124,7 @@ in
       "jordanbaird-ice"
       "libreoffice"
       "parallels-client"
-      "qblocker"
+      # qblocker は 2026-04-01 に Homebrew で disabled（upstream 非保守）になったため外した
       "the-unarchiver"
 
       # Network
