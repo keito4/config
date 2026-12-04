@@ -131,12 +131,13 @@ make credentials
 
 cask が無いアプリは `nix/modules/homebrew.nix` で管理できないため、新端末で一度だけ手で入れる。
 
-| アプリ                               | 入手方法                | 備考                                                     |
-| ------------------------------------ | ----------------------- | -------------------------------------------------------- |
-| Kanary                               | 配布元から入手 (手順 4) |                                                          |
-| screenpipe / Cue / Grok Bot / Pickle | 配布元から入手          |                                                          |
-| Muse                                 | 配布元から入手          | Homebrew の `muse` cask は同名の別アプリなので使わない   |
-| Upright / Vitals                     | 自作アプリを配置        | Homebrew の `vitals` cask は同名の別アプリなので使わない |
+| アプリ                      | 入手方法                | 備考                                                     |
+| --------------------------- | ----------------------- | -------------------------------------------------------- |
+| Kanary                      | 配布元から入手 (手順 4) |                                                          |
+| screenpipe / Cue / Grok Bot | 配布元から入手          |                                                          |
+| Pickle                      | App Store から入手      | iPhone / iPad 向けアプリ                                 |
+| Muse                        | 配布元から入手          | Homebrew の `muse` cask は同名の別アプリなので使わない   |
+| Upright / Vitals            | 自作アプリを配置        | Homebrew の `vitals` cask は同名の別アプリなので使わない |
 
 宣言済みの cask のうち、次のものは導入後に手作業が残る。
 
@@ -155,6 +156,7 @@ cask が無いアプリは `nix/modules/homebrew.nix` で管理できないた�
 | Stream Deck                                      | 旧端末でプロファイルをバックアップし、新端末で復元する                                               |
 | 1Password / Notion / Linear / Slack / ブラウザ   | サインインすれば同期される                                                                           |
 | screenpipe                                       | 下の「screenpipe の移行」の手順でコピーする                                                          |
+| Kanary / Vitals などの手動導入アプリ             | 下の「手動導入アプリの設定」を参照                                                                   |
 
 ### screenpipe の移行
 
@@ -180,6 +182,31 @@ rsync -a --prune-empty-dirs --include='*/' --include='pipe.md' --exclude='*' \
 
 - `store.bin` は端末の識別子 (`deviceId`) も含む。旧端末でも screenpipe を使い続ける場合の動作は確認していない
 - この手順は新端末での復元をまだ試していない。実施したら結果に合わせて更新する
+
+### 手動導入アプリの設定
+
+| アプリ                         | 場所                                                       | 扱い                                                                        |
+| ------------------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Kanary の設定                  | `defaults` のドメイン `download.kanary.settings`           | 書き出して取り込む。Caps Lock → Control だけは activation が再設定する      |
+| Kanary の録音                  | `~/Library/Application Support/Kanary/sessions`            | 過去の録音が要るときだけコピーする                                          |
+| Vitals の設定                  | `defaults` のドメイン `jp.keito4.vitals`                   | 書き出して取り込む                                                          |
+| Vitals のデータ                | `~/Library/Application Support/Vitals`                     | アプリを終了してからコピーする                                              |
+| Vitals の常駐タスク            | `~/Library/LaunchAgents/jp.keito4.vitals.mobile-now.plist` | コピーしない (起動引数に端末とアカウントに固有の値を含む)                   |
+| Upright                        | -                                                          | 移す設定は無い                                                              |
+| Cue / Grok Bot / Pickle / Muse | -                                                          | サインインする。`~/.grokbot` は端末ごとの認証ファイルを含むのでコピーしない |
+
+```bash
+# 旧端末で書き出す
+defaults export download.kanary.settings ~/kanary-settings.plist
+defaults export jp.keito4.vitals ~/vitals-settings.plist
+
+# 新端末で、Kanary と Vitals を終了してから取り込む
+defaults import download.kanary.settings ~/kanary-settings.plist
+defaults import jp.keito4.vitals ~/vitals-settings.plist
+```
+
+- Cue / Grok Bot / Pickle / Muse の設定がアカウント側に残るかは確認していない
+- この節の手順も新端末での復元をまだ試していない。実施したら結果に合わせて更新する
 
 ## トラブルシューティング
 
