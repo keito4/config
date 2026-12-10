@@ -78,7 +78,6 @@ describe('nix-darwin desktop and Homebrew configuration', () => {
     expect(homebrewModule).toContain('"flutter"');
     expect(homebrewModule).toContain('"google-chrome"');
     expect(homebrewModule).toContain('"google-japanese-ime"');
-    expect(homebrewModule).toContain('"duet"');
     expect(homebrewModule).toContain('"linear"');
     expect(homebrewModule).toContain('"readdle-spark"');
     expect(homebrewModule).toContain('"jordanbaird-ice"');
@@ -86,6 +85,12 @@ describe('nix-darwin desktop and Homebrew configuration', () => {
     expect(homebrewModule).toContain('"bettertouchtool"');
     expect(homebrewModule).toContain('"raycast"');
     expect(homebrewModule).not.toContain('"mattermost"');
+    expect(homebrewModule).not.toContain('"discord"');
+    expect(homebrewModule).not.toContain('"deepl"');
+    expect(homebrewModule).not.toContain('"duet"');
+    expect(homebrewModule).not.toContain('"godot"');
+    expect(homebrewModule).not.toContain('"manus"');
+    expect(homebrewModule).not.toContain('"tableplus"');
     expect(homebrewModule).not.toContain('"messenger"');
     expect(homebrewModule).not.toContain('"alfred"');
     expect(homebrewModule).not.toContain('"karabiner-elements"');
@@ -115,9 +120,7 @@ describe('nix-darwin desktop and Homebrew configuration', () => {
       'beeper',
       'creality-print',
       'freecad',
-      'godot',
       'hamed-elfayome/claude-usage/claude-usage-tracker',
-      'manus',
       'stablyai/orca/orca',
       // pkg で配布される cask
       'arq',
@@ -130,8 +133,8 @@ describe('nix-darwin desktop and Homebrew configuration', () => {
       expect(homebrewModule).toContain(`"${entry}"`);
     }
 
-    expect(homebrewModule).toContain('"Numbers" = 361304891;');
-    expect(homebrewModule).toContain('"Pages" = 361309726;');
+    expect(homebrewModule).not.toContain('"Numbers" =');
+    expect(homebrewModule).not.toContain('"Pages" =');
     expect(homebrewModule).toContain('"Prime Video" = 545519333;');
 
     // homebrew/cask の orca は別物（disabled）。gcloud は nixpkgs 管理
