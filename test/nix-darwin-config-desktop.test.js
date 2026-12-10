@@ -133,8 +133,10 @@ describe('nix-darwin desktop and Homebrew configuration', () => {
       expect(homebrewModule).toContain(`"${entry}"`);
     }
 
-    expect(homebrewModule).not.toContain('"Numbers" =');
-    expect(homebrewModule).not.toContain('"Pages" =');
+    // キーは引用符なしでも書けるため、キー名と App Store ID の両方で不在を確認する
+    expect(homebrewModule).not.toMatch(/^\s*"?(Numbers|Pages)"?\s*=/m);
+    expect(homebrewModule).not.toContain('361304891');
+    expect(homebrewModule).not.toContain('361309726');
     expect(homebrewModule).toContain('"Prime Video" = 545519333;');
 
     // homebrew/cask の orca は別物（disabled）。gcloud は nixpkgs 管理
