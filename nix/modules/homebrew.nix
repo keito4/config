@@ -93,24 +93,20 @@ in
       "dotnet-sdk"
       "elgato-stream-deck"
       "flutter"
-      "godot" # 2D/3D ゲームエンジン
       "lm-studio"
       "ngrok"
       "orbstack"
       "session-manager-plugin" # AWS SSM Session Manager
-      "tableplus"
       "visual-studio-code"
 
       # Communication
       "beeper" # 統合チャットクライアント
-      "discord"
       "slack"
       "zoom"
 
       # Productivity
       "aerospace"
       "bettertouchtool"
-      "duet"
       "linear"
       # Word / Excel / PowerPoint / Outlook / OneNote / OneDrive を含む。
       # 個別 cask (microsoft-excel, onedrive など) とは conflicts_with で併用不可
@@ -126,7 +122,6 @@ in
       "claude"
       "cmux"
       "hamed-elfayome/claude-usage/claude-usage-tracker" # Claude 利用上限のメニューバー表示
-      "manus" # Manus Studio
       # homebrew/cask の orca は別物 (disabled) なので tap の完全名で指定する
       "stablyai/orca/orca"
       "typeless" # AI voice dictation
@@ -141,7 +136,6 @@ in
       "blackhole-2ch"
       "calibre"
       "creality-print" # 3D プリンタ用スライサー
-      "deepl"
       "displaylink" # DisplayLink Manager (インストール後に再起動が必要)
       "dropbox"
       "freecad" # 3D CAD
@@ -162,8 +156,6 @@ in
     masApps = {
       "Keynote" = 361285480;
       "LINE" = 539883307;
-      "Numbers" = 361304891;
-      "Pages" = 361309726;
       "Paste" = 967805235;
       "Prime Video" = 545519333;
       "Windows App" = 1295203466;
