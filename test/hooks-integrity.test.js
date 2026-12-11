@@ -32,7 +32,6 @@ describe('Claude Code Hooks integrity', () => {
 
   describe('common.py — shared utility library (behavior)', () => {
     const { execFileSync } = require('child_process');
-    const os = require('os');
 
     const python = execFileSync('which', ['python3'], { encoding: 'utf8' }).trim();
 
@@ -54,10 +53,12 @@ describe('Claude Code Hooks integrity', () => {
     });
 
     test('detect_package_manager follows lock files and defaults to npm', () => {
-      const emptyPath = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-path-'));
-      const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-root-'));
+      const contextDir = path.join(__dirname, '../.context');
+      fs.mkdirSync(contextDir, { recursive: true });
+      const root = fs.mkdtempSync(path.join(contextDir, 'pm-root-'));
       try {
-        const detect = () => callCommon(`common.detect_package_manager(${JSON.stringify(root)})`, { PATH: emptyPath });
+        // The fixture contains only lock files, so a host installation of nr cannot affect detection.
+        const detect = () => callCommon(`common.detect_package_manager(${JSON.stringify(root)})`, { PATH: root });
         expect(detect()).toBe('npm');
         for (const [lock, pm] of [
           ['yarn.lock', 'yarn'],
@@ -69,7 +70,6 @@ describe('Claude Code Hooks integrity', () => {
         }
       } finally {
         fs.rmSync(root, { recursive: true, force: true });
-        fs.rmSync(emptyPath, { recursive: true, force: true });
       }
     });
 

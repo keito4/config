@@ -127,6 +127,87 @@ make credentials
   ビリティで skhd を削除・再追加すると、以後の更新でも許可が保持される
 - **Xcode**: 初回起動時のライセンス同意 (`sudo xcodebuild -license accept` でも可)
 
+## 10. Homebrew の宣言に入れていないアプリ
+
+cask が無いアプリは `nix/modules/homebrew.nix` で管理できないため、新端末で一度だけ手で入れる。
+
+| アプリ                      | 入手方法                | 備考                                                     |
+| --------------------------- | ----------------------- | -------------------------------------------------------- |
+| Kanary                      | 配布元から入手 (手順 4) |                                                          |
+| screenpipe / Cue / Grok Bot | 配布元から入手          |                                                          |
+| Pickle                      | App Store から入手      | iPhone / iPad 向けアプリ                                 |
+| Muse                        | 配布元から入手          | Homebrew の `muse` cask は同名の別アプリなので使わない   |
+| Upright / Vitals            | 自作アプリを配置        | Homebrew の `vitals` cask は同名の別アプリなので使わない |
+
+宣言済みの cask のうち、次のものは導入後に手作業が残る。
+
+- **DisplayLink Manager** (`displaylink`): インストール後に再起動し、画面収録を許可する
+- **Arq** (`arq`): 既存のバックアップ先へ再接続してバックアップを引き継ぐ
+- **Microsoft 365** (`microsoft-office` / `microsoft-teams`): サインインしてライセンスを有効化する
+
+## 11. アプリ設定の移行
+
+| 対象                                             | 方法                                                                                                 |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| zsh / git / tmux / AeroSpace / 入力ソース / Dock | 作業不要 (nix-darwin / home-manager が配置する)                                                      |
+| Claude Code / Codex / Cursor / Gemini / MCP      | 手順 7 の `make claude-setup` と `./script/import.sh`                                                |
+| BetterTouchTool のジェスチャー                   | `script/macos/setup-bettertouchtool.js` ([ADR 0017](../adr/0017-manage-bettertouchtool-gestures.md)) |
+| Raycast                                          | 旧端末で設定をエクスポートし、新端末でインポートする (Cloud Sync を使っていれば不要)                 |
+| Stream Deck                                      | 旧端末でプロファイルをバックアップし、新端末で復元する                                               |
+| 1Password / Notion / Linear / Slack / ブラウザ   | サインインすれば同期される                                                                           |
+| screenpipe                                       | 下の「screenpipe の移行」の手順でコピーする                                                          |
+| Kanary / Vitals などの手動導入アプリ             | 下の「手動導入アプリの設定」を参照                                                                   |
+
+### screenpipe の移行
+
+クラウド同期を使っていなければ、設定は `~/.screenpipe` にしか無い。次の表のとおりに移す。
+
+| 対象                  | 場所                                                      | 扱い                                                |
+| --------------------- | --------------------------------------------------------- | --------------------------------------------------- |
+| アプリの設定          | `~/.screenpipe/store.bin`                                 | コピーする                                          |
+| パイプの定義          | `~/.screenpipe/pipes/<名前>/pipe.md`                      | コピーする (同じフォルダのログと作業ファイルは不要) |
+| 常駐タスク (launchd)  | private-config の `.claude/scheduled-tasks/screenpipe-*/` | 各フォルダの説明を読み、`install.sh` で入れ直す     |
+| 接続先の認証情報      | `~/.screenpipe/secrets.sqlite`                            | コピーせず、新端末で接続し直す                      |
+| 録画・音声・検索用 DB | `~/.screenpipe/storage` / `~/.screenpipe/data`            | 過去の記録が要るときだけコピーする (数十 GB になる) |
+
+```bash
+# 両方の端末で screenpipe をメニューから終了してから、新端末で実行する。
+# 起動中は screenpipe が store.bin を上書きするので、コピーした設定が残らない。
+OLD=<旧端末のホスト名>
+mkdir -p ~/.screenpipe/pipes
+rsync -a "$OLD:.screenpipe/store.bin" ~/.screenpipe/
+rsync -a --prune-empty-dirs --include='*/' --include='pipe.md' --exclude='*' \
+  "$OLD:.screenpipe/pipes/" ~/.screenpipe/pipes/
+```
+
+- `store.bin` は端末の識別子 (`deviceId`) も含む。旧端末でも screenpipe を使い続ける場合の動作は確認していない
+- この手順は新端末での復元をまだ試していない。実施したら結果に合わせて更新する
+
+### 手動導入アプリの設定
+
+| アプリ                         | 場所                                                       | 扱い                                                                        |
+| ------------------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Kanary の設定                  | `defaults` のドメイン `download.kanary.settings`           | 書き出して取り込む。Caps Lock → Control だけは activation が再設定する      |
+| Kanary の録音                  | `~/Library/Application Support/Kanary/sessions`            | 過去の録音が要るときだけコピーする                                          |
+| Vitals の設定                  | `defaults` のドメイン `jp.keito4.vitals`                   | 書き出して取り込む                                                          |
+| Vitals のデータ                | `~/Library/Application Support/Vitals`                     | アプリを終了してからコピーする                                              |
+| Vitals の常駐タスク            | `~/Library/LaunchAgents/jp.keito4.vitals.mobile-now.plist` | コピーしない (起動引数に端末とアカウントに固有の値を含む)                   |
+| Upright                        | -                                                          | 移す設定は無い                                                              |
+| Cue / Grok Bot / Pickle / Muse | -                                                          | サインインする。`~/.grokbot` は端末ごとの認証ファイルを含むのでコピーしない |
+
+```bash
+# 旧端末で書き出す
+defaults export download.kanary.settings ~/kanary-settings.plist
+defaults export jp.keito4.vitals ~/vitals-settings.plist
+
+# 新端末で、Kanary と Vitals を終了してから取り込む
+defaults import download.kanary.settings ~/kanary-settings.plist
+defaults import jp.keito4.vitals ~/vitals-settings.plist
+```
+
+- Cue / Grok Bot / Pickle / Muse の設定がアカウント側に残るかは確認していない
+- この節の手順も新端末での復元をまだ試していない。実施したら結果に合わせて更新する
+
 ## トラブルシューティング
 
 | 症状                                                          | 原因 / 対処                                                                                                                                                                                                        |

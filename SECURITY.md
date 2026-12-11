@@ -109,7 +109,7 @@ git config --global gpg.format ssh
 
 - 対応: `overrides.npm` を `^11.19.1` 以上に固定。今後も npm CLI が新たな内蔵脆弱性を出した場合は
   同様に `overrides.npm` を最新の 11.x へ引き上げて解消できないか確認する
-- 監視: `npm audit --audit-level=critical`（CI）に加え、定期的に `npm audit` (dev含む) で確認
+- 監視: `node script/npm-audit-gate.js`（CI。critical を検知したら失敗）に加え、定期的に `npm audit` (dev含む) で確認
 
 #### takt 経由の @opentelemetry/propagator-jaeger (HIGH) — 解決済み
 
