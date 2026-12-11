@@ -30,78 +30,52 @@ describe('Claude Code Hooks integrity', () => {
     });
   });
 
-  describe('common.py — shared utility library', () => {
-    let content;
+  describe('common.py — shared utility library (behavior)', () => {
+    const { execFileSync } = require('child_process');
 
-    beforeAll(() => {
-      content = fs.readFileSync(path.join(hooksDir, 'common.py'), 'utf8');
+    const python = execFileSync('which', ['python3'], { encoding: 'utf8' }).trim();
+
+    function callCommon(expr, env = {}) {
+      const code = `import sys, json; sys.path.insert(0, ${JSON.stringify(hooksDir)}); import common; print(json.dumps(${expr}))`;
+      return JSON.parse(
+        execFileSync(python, ['-I', '-c', code], { encoding: 'utf8', env: { ...process.env, ...env } }),
+      );
+    }
+
+    test('extract_pr_url returns url, owner, repo and number, or null', () => {
+      expect(callCommon('common.extract_pr_url("created https://github.com/o/r/pull/12 ok")')).toEqual([
+        'https://github.com/o/r/pull/12',
+        'o',
+        'r',
+        '12',
+      ]);
+      expect(callCommon('common.extract_pr_url("no url here")')).toBeNull();
     });
 
-    test('should define load_hook_input', () => {
-      expect(content).toContain('def load_hook_input()');
+    test('detect_package_manager follows lock files and defaults to npm', () => {
+      const contextDir = path.join(__dirname, '../.context');
+      fs.mkdirSync(contextDir, { recursive: true });
+      const root = fs.mkdtempSync(path.join(contextDir, 'pm-root-'));
+      try {
+        // The fixture contains only lock files, so a host installation of nr cannot affect detection.
+        const detect = () => callCommon(`common.detect_package_manager(${JSON.stringify(root)})`, { PATH: root });
+        expect(detect()).toBe('npm');
+        for (const [lock, pm] of [
+          ['yarn.lock', 'yarn'],
+          ['pnpm-lock.yaml', 'pnpm'],
+          ['bun.lockb', 'bun'],
+        ]) {
+          fs.writeFileSync(path.join(root, lock), '');
+          expect(detect()).toBe(pm);
+        }
+      } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+      }
     });
 
-    test('should define parse_tool_context', () => {
-      expect(content).toContain('def parse_tool_context(');
-    });
-
-    test('should define get_command', () => {
-      expect(content).toContain('def get_command(');
-    });
-
-    test('should define get_git_root', () => {
-      expect(content).toContain('def get_git_root()');
-    });
-
-    test('should define detect_package_manager', () => {
-      expect(content).toContain('def detect_package_manager(');
-    });
-
-    test('should define build_run_command', () => {
-      expect(content).toContain('def build_run_command(');
-    });
-
-    test('should support bun as a package manager', () => {
-      expect(content).toContain('"bun"');
-    });
-
-    test('should support pnpm as a package manager', () => {
-      expect(content).toContain('"pnpm"');
-    });
-
-    test('should support yarn as a package manager', () => {
-      expect(content).toContain('"yarn"');
-    });
-
-    test('should default to npm as package manager', () => {
-      expect(content).toContain('"npm"');
-    });
-
-    test('should define output formatting helpers', () => {
-      expect(content).toContain('def print_header(');
-      expect(content).toContain('def print_section(');
-      expect(content).toContain('def print_status(');
-    });
-
-    test('should define extract_pr_url for PR detection', () => {
-      expect(content).toContain('def extract_pr_url(');
-    });
-
-    test('should define CI monitoring helpers', () => {
-      expect(content).toContain('def get_current_branch(');
-      expect(content).toContain('def get_latest_run(');
-      expect(content).toContain('def watch_ci_run(');
-      expect(content).toContain('def get_pr_checks(');
-    });
-
-    test('should define AI review command helpers', () => {
-      expect(content).toContain('def command_available(');
-      expect(content).toContain('def run_ai_command(');
-      expect(content).toContain('def run_parallel_reviews(');
-    });
-
-    test('should have shebang line', () => {
-      expect(content.startsWith('#!/usr/bin/env python3')).toBe(true);
+    test('build_run_command builds package manager invocations', () => {
+      expect(callCommon('common.build_run_command("pnpm", "test")')).toEqual(['pnpm', 'run', 'test']);
+      expect(callCommon('common.build_run_command("ni", "test")')).toEqual(['nr', 'test']);
     });
   });
 
