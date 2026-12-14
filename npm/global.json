@@ -6,15 +6,15 @@
       "overridden": false
     },
     "@commitlint/cli": {
-      "version": "21.2.4",
+      "version": "21.3.0",
       "overridden": false
     },
     "@commitlint/config-conventional": {
-      "version": "21.2.4",
+      "version": "21.3.0",
       "overridden": false
     },
     "@google/gemini-cli": {
-      "version": "0.70.0",
+      "version": "0.73.0",
       "overridden": false
     },
     "@leonardsellem/n8n-mcp-server": {
@@ -22,15 +22,15 @@
       "overridden": false
     },
     "@openai/codex": {
-      "version": "0.171.0",
+      "version": "0.177.4",
       "overridden": false
     },
     "@sentry/mcp-server": {
-      "version": "0.39.0",
+      "version": "4.8.0",
       "overridden": false
     },
     "agent-browser": {
-      "version": "0.43.0",
+      "version": "0.45.0",
       "overridden": false
     },
     "bash-language-server": {
@@ -42,27 +42,27 @@
       "overridden": false
     },
     "freee-mcp": {
-      "version": "0.34.2",
+      "version": "0.39.6",
       "overridden": false
     },
     "happy": {
-      "version": "1.2.6",
+      "version": "1.2.8",
       "overridden": false
     },
     "jevctl": {
-      "version": "0.2.2",
+      "version": "0.4.0",
       "overridden": false
     },
     "mcp-remote": {
-      "version": "0.16.7",
+      "version": "0.18.3",
       "overridden": false
     },
     "n8n": {
-      "version": "2.48.7",
+      "version": "2.50.9",
       "overridden": false
     },
     "pm2": {
-      "version": "7.1.2",
+      "version": "7.1.4",
       "overridden": false
     },
     "slack-mcp-server": {
@@ -78,7 +78,7 @@
       "overridden": false
     },
     "vercel": {
-      "version": "66.6.0",
+      "version": "69.1.0",
       "overridden": false
     },
     "vscode-langservers-extracted": {
