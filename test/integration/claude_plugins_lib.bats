@@ -4,8 +4,8 @@
 #
 # claude_plugins.sh backs install-claude-plugins.sh (Docker image plugin
 # provisioning) but previously had no direct test coverage — only
-# install_claude_plugins.bats existed, and it merely greps the caller
-# script for keywords without exercising any library function.
+# a keyword-grep-only test of the caller existed (since removed), and it never
+# exercised any library function.
 
 load ../test_helper/test_helper
 
