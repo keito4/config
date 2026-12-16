@@ -47,15 +47,14 @@ function validateCiBranches(value) {
   }
 }
 
-// This one template has a repository-specific PR branch policy; other bytes stay literal.
-function renderCiBranches(configRoot, files, resolved) {
-  if (resolved.ciBranches === undefined) return undefined;
-  validateCiBranches(resolved.ciBranches);
+function assertSingleFallbackMapping(files, resolved) {
   const mappings = files.filter((file) => file.target === FALLBACK_TARGET);
   if (mappings.length !== 1 || mappings[0].source !== FALLBACK_SOURCE || resolved.exclude.has(FALLBACK_TARGET)) {
     throw new Error('ciBranches requires exactly one included fallback template mapping');
   }
-  const content = fs.readFileSync(path.join(configRoot, FALLBACK_SOURCE), 'utf8');
+}
+
+function assertValidYaml(content) {
   try {
     load(content);
   } catch (cause) {
@@ -63,16 +62,30 @@ function renderCiBranches(configRoot, files, resolved) {
       cause,
     });
   }
+}
+
+const BRANCH_PATTERN = /^ {4}branches: \[[^\n]*\]$/gmu;
+
+// Returns the single on.pull_request block and its offset in content, or throws.
+function findPullRequestSection(content) {
   const sections = [...content.matchAll(/^on:\n(?:[ \t].*\n|\n)*/gmu)];
   const pulls = [...(sections[0]?.[0] ?? '').matchAll(/^ {2}pull_request:\n(?: {4}.*\n|\n)*/gmu)];
-  const branchPattern = /^ {4}branches: \[[^\n]*\]$/gmu;
-  if (sections.length !== 1 || pulls.length !== 1 || [...pulls[0][0].matchAll(branchPattern)].length !== 1) {
+  if (sections.length !== 1 || pulls.length !== 1 || [...pulls[0][0].matchAll(BRANCH_PATTERN)].length !== 1) {
     throw new Error('ciBranches requires exactly one canonical on.pull_request.branches list');
   }
-  const section = pulls[0];
-  const offset = sections[0].index + section.index;
-  const rendered = section[0].replace(branchPattern, `    branches: [${resolved.ciBranches.join(', ')}]`);
-  return Buffer.from(content.slice(0, offset) + rendered + content.slice(offset + section[0].length));
+  return { text: pulls[0][0], offset: sections[0].index + pulls[0].index };
+}
+
+// This one template has a repository-specific PR branch policy; other bytes stay literal.
+function renderCiBranches(configRoot, files, resolved) {
+  if (resolved.ciBranches === undefined) return undefined;
+  validateCiBranches(resolved.ciBranches);
+  assertSingleFallbackMapping(files, resolved);
+  const content = fs.readFileSync(path.join(configRoot, FALLBACK_SOURCE), 'utf8');
+  assertValidYaml(content);
+  const section = findPullRequestSection(content);
+  const rendered = section.text.replace(BRANCH_PATTERN, `    branches: [${resolved.ciBranches.join(', ')}]`);
+  return Buffer.from(content.slice(0, section.offset) + rendered + content.slice(section.offset + section.text.length));
 }
 
 /**
