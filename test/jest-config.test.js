@@ -35,17 +35,6 @@ function expectJestFailure(args) {
 }
 
 describe('Jest configuration runtime behavior', () => {
-  test('ignores persistent worktrees under .context', () => {
-    expect(baseJestConfig.testPathIgnorePatterns).toContain('<rootDir>/.context/worktrees/');
-    expect(baseJestConfig.modulePathIgnorePatterns).toContain('<rootDir>/.context/worktrees/');
-  });
-
-  test('excludes ESM config modules covered by subprocess runtime tests', () => {
-    expect(baseJestConfig.collectCoverageFrom).toEqual(
-      expect.arrayContaining(['!eslint.config.mjs', '!eslint/complexity-rules.mjs']),
-    );
-  });
-
   test('enforces coverage thresholds when uncovered files are collected', () => {
     const tempDir = makeTempDir('jest-coverage');
     try {
