@@ -27,7 +27,7 @@ for (const file of ['.github/workflows/claude.yml', 'templates/workflows/claude.
           : expression,
       );
     }
-    expect(action.uses).toBe('anthropics/claude-code-action@c84e279f859e2591391e95bd309286eb111c345f');
+    expect(action.uses).toBe('anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23');
     expect(action.if).toContain("steps.claude-auth.outputs.available == 'true'");
     expect(job.permissions['id-token']).toBe('write');
   });
