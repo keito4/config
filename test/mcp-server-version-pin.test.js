@@ -8,7 +8,8 @@ const SHELLS = new Set(['bash', 'sh', 'zsh']);
 
 // name@1.2.3 / @scope/name@1.2.3 のみ許可する（@latest などのタグ・範囲指定・版指定なしは不可）
 const PINNED_SPEC = /^(@[^/@\s]+\/)?[^/@\s]+@\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?$/;
-const SHELL_PACKAGE_RUN = /\b(?:npx|uvx)\s+(?:-\S+\s+)*([^\s"';|&]+)/g;
+// シェル文字列中の `npx [flags] <package>`。フラグとパッケージは引用符つきでも読む
+const SHELL_PACKAGE_RUN = /\b(?:npx|uvx)\s+(?:["']?-[^\s"']*["']?\s+)*["']?([^\s"';|&]+)/g;
 
 /**
  * @param {string} relativePath - Path from the repository root
@@ -53,7 +54,7 @@ function readCodexServers(relativePath) {
   let current = null;
 
   for (const line of readText(relativePath).split('\n')) {
-    const table = line.match(/^\[(.+)\]\s*$/);
+    const table = line.match(/^\s*\[(.+)\]\s*$/);
     if (table) {
       const server = table[1].match(/^mcp_servers\.([A-Za-z0-9_-]+)$/);
       current = server ? { name: server[1], command: undefined, args: [] } : null;
@@ -66,13 +67,21 @@ function readCodexServers(relativePath) {
       continue;
     }
 
-    const command = line.match(/^command\s*=\s*"([^"]+)"/);
-    const args = line.match(/^args\s*=\s*(.*?)\s*$/);
+    const command = line.match(/^\s*command\s*=\s*["']([^"']+)["']/);
+    const args = line.match(/^\s*args\s*=\s*(.*?)\s*$/);
     current.command = command ? command[1] : current.command;
     current.args = args ? parseTomlStringArray(args[1]) : current.args;
   }
 
   return servers;
+}
+
+/**
+ * @param {string} shellCommand - Shell command line such as the argument of `bash -c`
+ * @returns {string[]} Package specs passed to npx / uvx in the command line
+ */
+function shellPackageSpecs(shellCommand) {
+  return [...shellCommand.matchAll(SHELL_PACKAGE_RUN)].map((match) => match[1]);
 }
 
 /**
@@ -84,7 +93,7 @@ function packageSpecs(server) {
     return server.args.filter((arg) => !arg.startsWith('-')).slice(0, 1);
   }
   if (SHELLS.has(server.command)) {
-    return server.args.flatMap((arg) => [...arg.matchAll(SHELL_PACKAGE_RUN)].map((match) => match[1]));
+    return server.args.flatMap(shellPackageSpecs);
   }
   return [];
 }
@@ -96,9 +105,15 @@ const CONFIG_FILES = [
 ];
 
 describe('MCP server package versions', () => {
-  const specs = CONFIG_FILES.flatMap(([file, readServers]) =>
-    readServers(file).flatMap((server) => packageSpecs(server).map((spec) => ({ file, server: server.name, spec }))),
+  const servers = CONFIG_FILES.flatMap(([file, readServers]) =>
+    readServers(file).map((server) => ({
+      file,
+      server: server.name,
+      command: server.command,
+      found: packageSpecs(server),
+    })),
   );
+  const specs = servers.flatMap(({ file, server, found }) => found.map((spec) => ({ file, server, spec })));
 
   test.each(['pkg@1.2.3', '@scope/pkg@0.0.88', 'dotted.name@1.2.8', 'pkg@2025.4.8', 'pkg@1.0.0-beta.1'])(
     'treats %s as pinned',
@@ -114,8 +129,24 @@ describe('MCP server package versions', () => {
     },
   );
 
+  test.each([
+    ['exec npx --yes @scope/pkg@1.2.3', ['@scope/pkg@1.2.3']],
+    ["exec npx --yes '@scope/pkg@latest'", ['@scope/pkg@latest']],
+    ['npx "pkg@1.2.3"', ['pkg@1.2.3']],
+    [`npx '--yes' "pkg"`, ['pkg']],
+    ['uvx pkg@1.0.0; npx -y other', ['pkg@1.0.0', 'other']],
+    ['echo no package here', []],
+  ])('reads package specs from the shell command: %s', (shellCommand, expected) => {
+    expect(shellPackageSpecs(shellCommand)).toEqual(expected);
+  });
+
   test.each(CONFIG_FILES.map(([file]) => file))('finds package-based MCP servers in %s', (file) => {
     expect(specs.filter((entry) => entry.file === file).length).toBeGreaterThan(0);
+  });
+
+  test('every npx / uvx MCP server should name exactly one package', () => {
+    const unreadable = servers.filter((entry) => PACKAGE_RUNNERS.has(entry.command) && entry.found.length !== 1);
+    expect(unreadable).toEqual([]);
   });
 
   test('package-based MCP servers should be pinned to an exact version', () => {

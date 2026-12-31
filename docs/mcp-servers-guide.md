@@ -119,10 +119,9 @@ Supabaseデータベースとの統合。
     "supabase": {
       "type": "stdio",
       "command": "npx",
-      "args": ["@supabase/mcp@latest"],
+      "args": ["@supabase/mcp-server-supabase@0.23.0"],
       "env": {
-        "SUPABASE_URL": "${SUPABASE_URL}",
-        "SUPABASE_KEY": "${SUPABASE_KEY}"
+        "SUPABASE_ACCESS_TOKEN": "${SUPABASE_ACCESS_TOKEN}"
       }
     }
   }
@@ -131,8 +130,7 @@ Supabaseデータベースとの統合。
 
 **必要な環境変数:**
 
-- `SUPABASE_URL`: Supabaseプロジェクト URL
-- `SUPABASE_KEY`: Supabase Anon/Service Role キー
+- `SUPABASE_ACCESS_TOKEN`: Supabaseのパーソナルアクセストークン
 
 ## 完全な設定例
 
@@ -171,19 +169,19 @@ Supabaseデータベースとの統合。
 1. **シェルで直接設定**
 
    ```bash
-   export SUPABASE_URL="https://xxx.supabase.co"
+   export SUPABASE_ACCESS_TOKEN="<your-access-token>"
    ```
 
 2. **1Passwordなどのシークレット管理ツール**
 
    ```bash
-   export SUPABASE_KEY=$(op read "op://vault/supabase/api-key")
+   export SUPABASE_ACCESS_TOKEN=$(op read "op://vault/supabase/access-token")
    ```
 
 3. **direnvを使用**
    ```bash
    # .envrc
-   export SUPABASE_URL="https://xxx.supabase.co"
+   export SUPABASE_ACCESS_TOKEN="<your-access-token>"
    ```
 
 ## トラブルシューティング
