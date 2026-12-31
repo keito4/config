@@ -101,7 +101,7 @@ Claude CodeでMCPサーバーを利用する場合、`.mcp.json`の配置とマ�
     "playwright": {
       "type": "stdio",
       "command": "npx",
-      "args": ["@playwright/mcp@latest"],
+      "args": ["@playwright/mcp@0.0.88"],
       "env": {}
     }
   }
@@ -795,7 +795,7 @@ NODE_ENV=development
      ```
    - Playwrightパッケージをグローバルインストール:
      ```bash
-     npm install -g @playwright/mcp@latest
+     npm install -g @playwright/mcp@0.0.88
      ```
    - ブラウザのインストール:
      ```bash
