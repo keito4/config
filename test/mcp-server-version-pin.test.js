@@ -32,6 +32,19 @@ function readJsonServers(relativePath) {
 }
 
 /**
+ * @param {string} value - Right-hand side of `args = ...` in the Codex TOML config
+ * @returns {string[]} Parsed arguments
+ */
+function parseTomlStringArray(value) {
+  try {
+    return JSON.parse(value);
+  } catch {
+    // 複数行の配列などを黙って読み飛ばすと検査が素通りするため、読めない形は失敗させる
+    throw new Error(`args は1行の文字列配列で書いてください: ${value}`);
+  }
+}
+
+/**
  * @param {string} relativePath - Codex TOML config that has `[mcp_servers.<name>]` tables
  * @returns {{ name: string, command: string | undefined, args: string[] }[]} MCP server definitions
  */
@@ -54,9 +67,9 @@ function readCodexServers(relativePath) {
     }
 
     const command = line.match(/^command\s*=\s*"([^"]+)"/);
-    const args = line.match(/^args\s*=\s*(\[.*\])\s*$/);
+    const args = line.match(/^args\s*=\s*(.*?)\s*$/);
     current.command = command ? command[1] : current.command;
-    current.args = args ? JSON.parse(args[1]) : current.args;
+    current.args = args ? parseTomlStringArray(args[1]) : current.args;
   }
 
   return servers;
