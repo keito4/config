@@ -18,6 +18,14 @@ MCPサーバーは `.mcp.json` ファイルで設定します。このファイ�
 }
 ```
 
+## パッケージのバージョン固定
+
+`npx` / `uvx` で起動するMCPサーバーは、`パッケージ名@1.2.3` の形で版を固定します。`@latest` や版指定なしにすると、起動のたびにその時点の最新版が取得・実行されるためです。
+
+- 対象: `.mcp.json` / `.codex/config.toml` / `.gemini/settings.json`
+- 検査: `test/mcp-server-version-pin.test.js`（固定が外れるとテストが失敗します）
+- 更新: 公開元の変更内容を確認したうえで、各ファイルの版番号を同じ値に上げるPRを出します
+
 ## 利用可能なMCPサーバー
 
 ### Playwright
@@ -32,7 +40,7 @@ MCPサーバーは `.mcp.json` ファイルで設定します。このファイ�
     "playwright": {
       "type": "stdio",
       "command": "npx",
-      "args": ["--yes", "@playwright/mcp@latest"],
+      "args": ["--yes", "@playwright/mcp@0.0.88"],
       "env": {}
     }
   }
@@ -60,7 +68,7 @@ GitHub操作の統合。
       "command": "bash",
       "args": [
         "-c",
-        "TOKEN=\"${GITHUB_PERSONAL_ACCESS_TOKEN:-${GITHUB_TOKEN:-$(gh auth token 2>/dev/null)}}\"; [ -n \"$TOKEN\" ] || { echo 'GitHub MCP: missing token (run gh auth login or set GITHUB_PERSONAL_ACCESS_TOKEN/GITHUB_TOKEN)' >&2; exit 1; }; export GITHUB_PERSONAL_ACCESS_TOKEN=\"$TOKEN\"; exec npx --yes @modelcontextprotocol/server-github"
+        "TOKEN=\"${GITHUB_PERSONAL_ACCESS_TOKEN:-${GITHUB_TOKEN:-$(gh auth token 2>/dev/null)}}\"; [ -n \"$TOKEN\" ] || { echo 'GitHub MCP: missing token (run gh auth login or set GITHUB_PERSONAL_ACCESS_TOKEN/GITHUB_TOKEN)' >&2; exit 1; }; export GITHUB_PERSONAL_ACCESS_TOKEN=\"$TOKEN\"; exec npx --yes @modelcontextprotocol/server-github@2025.4.8"
       ]
     }
   }
@@ -134,7 +142,7 @@ Supabaseデータベースとの統合。
     "playwright": {
       "type": "stdio",
       "command": "npx",
-      "args": ["--yes", "@playwright/mcp@latest"],
+      "args": ["--yes", "@playwright/mcp@0.0.88"],
       "env": {}
     },
     "github": {
@@ -142,7 +150,7 @@ Supabaseデータベースとの統合。
       "command": "bash",
       "args": [
         "-c",
-        "TOKEN=\"${GITHUB_PERSONAL_ACCESS_TOKEN:-${GITHUB_TOKEN:-$(gh auth token 2>/dev/null)}}\"; [ -n \"$TOKEN\" ] || { echo 'GitHub MCP: missing token' >&2; exit 1; }; export GITHUB_PERSONAL_ACCESS_TOKEN=\"$TOKEN\"; exec npx --yes @modelcontextprotocol/server-github"
+        "TOKEN=\"${GITHUB_PERSONAL_ACCESS_TOKEN:-${GITHUB_TOKEN:-$(gh auth token 2>/dev/null)}}\"; [ -n \"$TOKEN\" ] || { echo 'GitHub MCP: missing token' >&2; exit 1; }; export GITHUB_PERSONAL_ACCESS_TOKEN=\"$TOKEN\"; exec npx --yes @modelcontextprotocol/server-github@2025.4.8"
       ]
     },
     "figma": {
